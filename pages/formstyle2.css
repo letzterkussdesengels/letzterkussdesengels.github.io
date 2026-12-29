@@ -423,6 +423,13 @@ p.returnMarker {
             
             }
 
+            /* shipping cost and total shown under the country list (added by js/order.js) */
+            #shippingNote {
+
+              text-align: center;
+
+            }
+
             .soldOut{
 
               font-size: 80px !important;
