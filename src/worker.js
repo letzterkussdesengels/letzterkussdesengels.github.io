@@ -2,7 +2,7 @@
 // Static pages are served from the repo root; this Worker only handles /api/*.
 
 import { checkAddress, formatAddress } from "../js/address.js";
-import { shippingPrice } from "../js/shipping.js";
+import { shippingPrice, carrier } from "../js/shipping.js";
 
 // Releases (name, price, shipping type) live in the D1 "releases" table: see scripts/release.mjs.
 // Prices are read from there, never from the page, so a buyer cannot change them.
@@ -60,7 +60,7 @@ async function handleOrder(request, env) {
     "SELECT name, price_eur AS price, shipping_type AS type FROM releases WHERE key = ?"
   ).bind(key).first();
   if (!item) return json(422, "unknown release");
-  const shipping = shippingPrice(item.type, country); // DHL price + 1€ packaging, rounded up
+  const shipping = shippingPrice(item.type, country); // Hermes flat price in Germany, else DHL price + 1€ packaging, rounded up
   if (shipping === undefined) return json(422, "unsupported country");
 
   // 422 = something to fix in the form: the page shows these messages to the buyer.
@@ -104,7 +104,9 @@ async function handleOrder(request, env) {
     `\n Hi ${order.firstName}, thanks for your order. \n\n` +
     ` Please send the following total over Paypal(friends and family plz) and include your name or order number in the message.\n\n` +
     ` ${item.name}: ${item.price}EUR\n` +
-    ` Shipping from Germany(w/DHL + tracking):${shipping}EUR \n\n` +
+    (country === "de"
+      ? ` Shipping within Germany(w/${carrier(country)}):${shipping}EUR \n\n`
+      : ` Shipping from Germany(w/DHL + tracking):${shipping}EUR \n\n`) +
     ` Total Amount: ${total}EUR\n` +
     ` Paypal email: ${env.PAYPAL_EMAIL}\n\n` +
     ` Shipping to:\n${order.mailingAddress.replace(/^/gm, "   ")}\n\n` +

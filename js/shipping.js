@@ -1,4 +1,5 @@
 // Shipping prices for every destination DHL accepts a parcel to from Germany.
+// (Germany itself ships with Hermes: see shippingPrice below. Its DHL entry keeps it in the country list.)
 // [2 kg Paket, 5 kg Paket] in EUR, from dhl.de Online-Frankierung, collected 2026-12-28.
 // "tape" orders use the 2 kg price, "vinyl" orders the 5 kg price.
 // Destinations DHL currently refuses (Haiti, Iran, Yemen, North Korea, Sudan, Suriname, Syria)
@@ -48,8 +49,16 @@ export const DHL = {
 
 export const COUNTRIES = Object.keys(DHL);
 
-// What the buyer pays: the DHL price plus 1€ for packaging, rounded up to a whole euro.
+// Within Germany parcels go with Hermes instead, for a flat price (tape and vinyl alike).
+export const HERMES_GERMANY_PRICE = 6;
+
+// Which company ships to this country.
+export const carrier = (country) => (country === "de" ? "Hermes" : "DHL");
+
+// What the buyer pays: Hermes' flat price within Germany; elsewhere the DHL price plus 1€
+// for packaging, rounded up to a whole euro.
 export function shippingPrice(type, country) {
+  if (country === "de") return HERMES_GERMANY_PRICE;
   const prices = DHL[country];
   if (!prices) return undefined;
   const dhl = type === "vinyl" ? prices[1] : prices[0];
