@@ -11,7 +11,7 @@
   const form = document.getElementById("formElem");
   const submit = document.getElementById("submit");
   const variants = form ? [...form.querySelectorAll("input[data-release]")] : [];
-  const addressRules = import("/js/address.js"); // shared with the server
+  const addressRules = import("/js/address.js?v=20261229"); // shared with the server
 
   // Swap the single "Mailing Address" box for separate fields that can be checked.
   const oldBox = document.getElementById("mailingAddress");
@@ -50,7 +50,7 @@
   // Fill the country list with every country DHL ships to (js/shipping.js), and show the
   // shipping cost for the chosen country under the list.
   const countrySelect = document.getElementById("country");
-  const shippingRules = import("/js/shipping.js");
+  const shippingRules = import("/js/shipping.js?v=20261229");
   let shippingNote = null;
   if (form && countrySelect) {
     shippingNote = document.createElement("p");
