@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "letzterkussdesengels",
+  "main": "src/worker.js",
+  "routes": [
+    { "pattern": "letzterkussdesengels.site", "custom_domain": true },
+    { "pattern": "www.letzterkussdesengels.site", "custom_domain": true }
+  ],
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lkde-orders",
+      "database_id": "99d8dbd4-ff6e-4200-aefa-750b4e550770",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "FROM_EMAIL": "Letzter Kuss des Engels <orders@letzterkussdesengels.site>"
+  },
+  // Secrets (set with: npx wrangler secret put <NAME>; for local dev put them in .dev.vars):
+  //   RESEND_API_KEY  Resend API key
+  //   OWNER_EMAIL     gets a BCC of every order email and is the reply-to address
+  //   COPY_EMAILS     more BCC addresses, comma-separated
+  //   PAYPAL_EMAIL    shown to buyers in the payment instructions
+  "observability": { "enabled": true }
+}

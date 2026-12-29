@@ -1,0 +1,12 @@
+.git
+.wrangler
+node_modules
+src
+migrations
+wrangler.jsonc
+package.json
+package-lock.json
+.assetsignore
+.dev.vars
+*.md
+scripts

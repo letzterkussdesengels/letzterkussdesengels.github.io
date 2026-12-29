@@ -2,6 +2,7 @@
 <html>
   
 <head>
+  <meta charset="utf-8">
   <link rel="stylesheet" href="formstyle2.css">
     </head>
   
@@ -16,7 +17,7 @@
   
   </p>
   <div class="header">
-     <p > PUPPY29: Reinhaudt -  CS [12€ + Shipping] </p>
+     <p > PUPPY29: Reinhaudt -  CS [<span data-price="puppy29">12€</span> + Shipping] </p>
      <p class="releasedBy"> released by PUPPY</p>
    </div>
  
@@ -34,7 +35,7 @@
    <div class="rightcolumn"> 
 
 
-    <form id="formElem">            
+    <form id="formElem" data-release="puppy29">            
 
       <label for="firstName">First name:</label><br>
       <textarea rows="1" cols="40" id ="firstName" for="firstName"></textarea><br>
@@ -118,51 +119,6 @@
     </div>
   </body>
 
-  <script>
-  document.getElementById("submit").onclick =  async (e) => {
-
-    var dateObject = new Date();
-    var formattedDate = "Ordered On: "+dateObject.getDate()+"/"+(dateObject.getMonth()+1)+"/"+dateObject.getFullYear()+" "+dateObject.getHours()+":"+dateObject.getMinutes()+ ":"+dateObject.getSeconds();
-    var mailingListVar = document.getElementById("mailingList").checked;
-
-    
-      if (document.getElementById("firstName").value != "" && document.getElementById("lastName").value != "" &&
-          document.getElementById("email").value != "" && document.getElementById("mailingAddress").value != "" && document.getElementById("country").value != "") {  
-
-                const body = {
-                  key : "puppy29",
-                  price: "10", 
-                  releaseType: "tape",
-                  firstName : document.getElementById("firstName").value,
-                  lastName : document.getElementById("lastName").value,
-                  email : document.getElementById("email").value,
-                  mailingAddress : document.getElementById("mailingAddress").value,
-                  country: document.getElementById("country").value,
-                  mailingList: mailingListVar,
-                  date : formattedDate
-                }
-
-                let response = await fetch('https://6j5whe5ni9.execute-api.us-east-2.amazonaws.com/prod/orders', {
-                    method: 'POST',
-                    body: JSON.stringify(body), 
-                });
-         
-                if (response.status === 400) {
-                    // console.log("I am sold out");
-                    window.location = "soldOut.html";
-                } else if (response.status === 200) {
-                    // console.log(response);
-                    window.location = "orderComplete.html";
-                } else {
-                  console.error('Network Error ):');
-                }
-            }
-        else {
-          alert("you forgot something");
-        }
-      }
-
- 
-  </script>
+  <script src="/js/order.js"></script>
   
 </html>
