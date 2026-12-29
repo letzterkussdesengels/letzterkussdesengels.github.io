@@ -1,10 +1,13 @@
-// Order API for letzterkussdesengels: replaces the AWS Lambda + DynamoDB + SES setup.
-// Static pages are served from the repo root; this Worker only handles /api/*.
+// Worker for letzterkussdesengels.site: the order API (/api/*), the home page lists and release
+// pages built from the database (src/pages.js), and the admin page (/admin, src/admin.js).
+// Everything else (images, CSS, other pages) is served as static files from the repo root.
 
 import { checkAddress, formatAddress } from "../js/address.js";
 import { shippingPrice, carrier } from "../js/shipping.js";
+import { serveHome, servePage, sizeList, isMinimumLabel, PWYC_AT_COST } from "./pages.js";
+import { handleAdmin, serveImage } from "./admin.js";
 
-// Releases (name, price, shipping type) live in the D1 "releases" table: see scripts/release.mjs.
+// Releases (name, price, shipping type, page content) live in the D1 "releases" table, edited on /admin.
 // Prices are read from there, never from the page, so a buyer cannot change them.
 
 
@@ -23,6 +26,15 @@ export default {
       return listReleases(env);
     }
     if (url.pathname.startsWith("/api/")) return json(404, "not found");
+
+    if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return handleAdmin(request, env);
+    if (url.pathname.startsWith("/img/")) return serveImage(env, url.pathname.slice(5));
+    if ((url.pathname === "/" || url.pathname === "/index.html") && request.method === "GET") return serveHome(request, env);
+    const page = url.pathname.match(/^\/pages\/([a-z0-9-]+)(\.html)?$/i);
+    if (page && request.method === "GET") {
+      const res = await servePage(env, page[1].toLowerCase());
+      if (res) return res;
+    }
     return env.ASSETS.fetch(request);
   },
 };
@@ -30,7 +42,7 @@ export default {
 // Public price list for the pages: { key: { name, price, type } }
 async function listReleases(env) {
   const { results } = await env.DB.prepare(
-    `SELECT key, name, price_eur AS price, shipping_type AS type FROM releases`
+    `SELECT key, name, price_eur AS price, shipping_type AS type, price_label LIKE '%€ minimum' AS minimum FROM releases`
   ).all();
   const body = Object.fromEntries(results.map(({ key, ...rest }) => [key, rest]));
   return new Response(JSON.stringify(body), {
@@ -57,9 +69,14 @@ async function handleOrder(request, env) {
   };
 
   const item = await env.DB.prepare(
-    "SELECT name, price_eur AS price, shipping_type AS type FROM releases WHERE key = ?"
+    "SELECT name, price_eur AS price, shipping_type AS type, status, sizes, price_label FROM releases WHERE key = ?"
   ).bind(key).first();
   if (!item) return json(422, "unknown release");
+  if (item.status !== "available") return json(422, "sorry, this item is sold out");
+  const sizes = sizeList(item.sizes);
+  const size = sizes.length ? clean(data.size, 5).toUpperCase() : null;
+  if (sizes.length && !sizes.includes(size)) return json(422, { errors: ["please choose a size"] });
+  const itemName = size ? `${item.name} - Size ${size}` : item.name;
   const shipping = shippingPrice(item.type, country); // Hermes flat price in Germany, else DHL price + 1€ packaging, rounded up
   if (shipping === undefined) return json(422, "unsupported country");
 
@@ -78,18 +95,18 @@ async function handleOrder(request, env) {
 
   const total = item.price + shipping;
 
-  // No stock check: every order is accepted. Mark releases sold out on their page.
+  // No stock count: every order is accepted until the release is marked sold out on the admin page.
   let orderNumber;
   for (let attempt = 0; attempt < 5; attempt++) {
     orderNumber = Math.floor(100000 + Math.random() * 900000);
     try {
       const res = await env.DB.prepare(
         `INSERT INTO orders (order_number, release_key, first_name, last_name, email, mailing_address,
-                             country, mailing_list, price_eur, shipping_eur, total_eur, client_date)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)`
+                             country, mailing_list, price_eur, shipping_eur, total_eur, client_date, size)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)`
       )
         .bind(orderNumber, key, order.firstName, order.lastName, order.email, order.mailingAddress,
-              country, order.mailingList, item.price, shipping, total, order.date)
+              country, order.mailingList, item.price, shipping, total, order.date, size)
         .run();
       break;
     } catch (err) {
@@ -100,14 +117,20 @@ async function handleOrder(request, env) {
     }
   }
 
+  // Minimum-price lathe releases: amounts are minimums. Those and the older PWYC lathe releases get the lathe note.
+  const minimum = isMinimumLabel(item.price_label) ? " minimum" : "";
+  const latheNote = item.price_label
+    ? ` These lathe cuts are made at cost (${minimum ? item.price : PWYC_AT_COST}€) - anything you are able to pay beyond that is appreciated and will go towards supporting the label and future releases\n\n`
+    : "";
   const text =
     `\n Hi ${order.firstName}, thanks for your order. \n\n` +
     ` Please send the following total over Paypal(friends and family plz) and include your name or order number in the message.\n\n` +
-    ` ${item.name}: ${item.price}EUR\n` +
+    ` ${itemName}: ${item.price}EUR${minimum}\n` +
     (country === "de"
       ? ` Shipping within Germany(w/${carrier(country)}):${shipping}EUR \n\n`
       : ` Shipping from Germany(w/DHL + tracking):${shipping}EUR \n\n`) +
-    ` Total Amount: ${total}EUR\n` +
+    ` Total Amount: ${total}EUR${minimum}\n` +
+    latheNote +
     ` Paypal email: ${env.PAYPAL_EMAIL}\n\n` +
     ` Shipping to:\n${order.mailingAddress.replace(/^/gm, "   ")}\n\n` +
     ` If anything in this address is wrong, just reply to this email.\n\n Thanks!`;
@@ -122,7 +145,7 @@ async function handleOrder(request, env) {
         // copies of every order email; BCC so buyers do not see these addresses
         bcc: [env.OWNER_EMAIL, ...(env.COPY_EMAILS || "").split(",")].map((e) => e && e.trim()).filter(Boolean),
         reply_to: env.OWNER_EMAIL || undefined,
-        subject: `${item.name} - Order # ${orderNumber}`,
+        subject: `${itemName} - Order # ${orderNumber}`,
         text,
       }),
     });

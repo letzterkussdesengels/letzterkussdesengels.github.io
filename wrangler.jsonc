@@ -10,7 +10,8 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    // these go to src/worker.js first; everything else is served straight from the files
+    "run_worker_first": ["/", "/index.html", "/pages/*", "/api/*", "/admin", "/admin/*", "/img/*"]
   },
   "d1_databases": [
     {
@@ -20,6 +21,8 @@
       "migrations_dir": "migrations"
     }
   ],
+  // cover images uploaded on the admin page, and failed-login counters
+  "kv_namespaces": [{ "binding": "STORE", "id": "ffc1b406d8f84a54bbe679a11b32174d" }],
   "vars": {
     "FROM_EMAIL": "Letzter Kuss des Engels <orders@letzterkussdesengels.site>"
   },
@@ -28,5 +31,6 @@
   //   OWNER_EMAIL     gets a BCC of every order email and is the reply-to address
   //   COPY_EMAILS     optional: more BCC addresses, comma-separated (currently not set)
   //   PAYPAL_EMAIL    shown to buyers in the payment instructions
+  //   ADMIN_PASSWORD  password for the admin page at /admin
   "observability": { "enabled": true }
 }

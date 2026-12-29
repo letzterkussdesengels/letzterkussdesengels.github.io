@@ -11,7 +11,7 @@
   const form = document.getElementById("formElem");
   const submit = document.getElementById("submit");
   const variants = form ? [...form.querySelectorAll("input[data-release]")] : [];
-  const addressRules = import("/js/address.js?v=20261229c"); // shared with the server
+  const addressRules = import("/js/address.js?v=20261229g"); // shared with the server
 
   // Swap the single "Mailing Address" box for separate fields that can be checked.
   const oldBox = document.getElementById("mailingAddress");
@@ -50,7 +50,7 @@
   // Fill the country list with every country DHL ships to (js/shipping.js), and show the
   // shipping cost for the chosen country under the list.
   const countrySelect = document.getElementById("country");
-  const shippingRules = import("/js/shipping.js?v=20261229c");
+  const shippingRules = import("/js/shipping.js?v=20261229g");
   let shippingNote = null;
   if (form && countrySelect) {
     shippingNote = document.createElement("p");
@@ -78,7 +78,7 @@
     shippingRules.then(({ shippingPrice, carrier }) => {
       const shipping = shippingPrice(release.type, countrySelect.value);
       shippingNote.textContent =
-        shipping === undefined ? "" : `Shipping with ${carrier(countrySelect.value)}: ${shipping}€ · Total: ${release.price + shipping}€`;
+        shipping === undefined ? "" : `Shipping with ${carrier(countrySelect.value)}: ${shipping}€ · Total: ${release.price + shipping}€${release.minimum ? " minimum" : ""}`;
     });
   }
   countrySelect?.addEventListener("change", updateShippingNote);
@@ -98,8 +98,21 @@
 
   if (!form || !submit) return;
 
+  const sizeBoxes = [...form.querySelectorAll("input.sizeOption")];
+  for (const box of sizeBoxes) {
+    box.addEventListener("change", () => {
+      if (box.checked) for (const other of sizeBoxes) if (other !== box) other.checked = false;
+    });
+  }
+
   submit.onclick = async () => {
     let key = form.dataset.release;
+    let size;
+    if (sizeBoxes.length) {
+      const picked = sizeBoxes.filter((b) => b.checked);
+      if (picked.length !== 1) return alert("please choose a size");
+      size = picked[0].value;
+    }
     if (variants.length) {
       const chosen = variants.filter((v) => v.checked);
       if (chosen.length !== 1) return alert("please choose one option");
@@ -120,6 +133,7 @@
       },
       country: value("country"),
       mailingList: !!document.getElementById("mailingList")?.checked,
+      size,
     };
     if (!order.firstName || !order.lastName || !order.email || !order.country) {
       return alert("you forgot something");

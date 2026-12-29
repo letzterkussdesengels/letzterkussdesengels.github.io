@@ -50,7 +50,7 @@
   padding: 5px;
   grid-area: tb1;
   text-align: center;
-  font-size:30px;
+  font-size:36px;
   
  
 }
@@ -63,6 +63,12 @@
   font-size:20px;
   color: red;
   
+}
+
+/* "(check your inbox)" on the line right under "thanks for the support!" */
+.checkInbox {
+  font-size: 20px;
+  color: red;
 }
 
 .textbox3  { 

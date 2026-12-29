@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+  <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LKDE admin</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; background: #111; color: #eee; margin: 0; padding: 16px; max-width: 900px; margin-inline: auto; }
+  h1 { margin: 0; font-size: 22px; }
+  h2 { margin: 28px 0 8px; font-size: 18px; letter-spacing: .08em; border-bottom: 1px solid #444; padding-bottom: 4px; }
+  a { color: #9cf; }
+  header { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  header .spacer { flex: 1; }
+  button, select, input, textarea { font: inherit; font-size: 15px; border-radius: 6px; border: 1px solid #555; background: #222; color: #eee; padding: 7px 10px; }
+  button { cursor: pointer; background: #333; }
+  button.primary { background: #eee; color: #111; border-color: #eee; }
+  button.danger { background: #3a1515; border-color: #a33; color: #fbb; }
+  #confirm-delete { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: grid; place-items: center; padding: 16px; z-index: 10; }
+  #confirm-delete[hidden] { display: none; }
+  #confirm-delete .box { background: #1b1b1b; border: 1px solid #a33; border-radius: 10px; padding: 20px; max-width: 420px; width: 100%; }
+  #confirm-delete h3 { margin: 0 0 10px; font-size: 20px; }
+  #confirm-delete .buttons { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+  #confirm-delete button.danger { background: #c22; color: #fff; border-color: #c22; }
+  button:disabled { opacity: .5; cursor: default; }
+  .row { display: grid; grid-template-columns: 48px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #2a2a2a; }
+  .row img, .row .noimg { width: 48px; height: 48px; object-fit: cover; border-radius: 4px; background: #333; }
+  .row .text { min-width: 0; }
+  .row .text div { overflow: hidden; text-overflow: ellipsis; }
+  .row .meta { color: #999; font-size: 13px; }
+  .row .actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .row.hidden .text { opacity: .5; }
+  .sold { color: #f99; }
+  #editor { background: #1b1b1b; border: 1px solid #444; border-radius: 10px; padding: 16px; margin-top: 16px; }
+  #editor[hidden] { display: none; }
+  fieldset { border: 1px solid #333; border-radius: 8px; margin: 12px 0; padding: 10px 12px; }
+  legend { color: #bbb; padding: 0 6px; }
+  label { display: block; margin: 10px 0 4px; color: #ccc; font-size: 14px; }
+  label small, .hint { color: #888; font-weight: normal; }
+  input[type=text], input[type=number], input[type=url], textarea, select { width: 100%; }
+  textarea { min-height: 80px; font-family: ui-monospace, monospace; font-size: 13px; }
+  .inline { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+  .inline label { display: flex; gap: 6px; align-items: center; margin: 4px 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } .row { grid-template-columns: 40px 1fr; } .row .actions { grid-column: 1 / -1; justify-content: flex-start; } }
+  #cover-preview { max-width: 160px; max-height: 160px; display: block; margin-top: 8px; border-radius: 4px; }
+  .errors { background: #3a1515; border: 1px solid #a33; border-radius: 6px; padding: 8px 12px; color: #fbb; }
+  .errors:empty { display: none; }
+  .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #eee; color: #111; padding: 8px 16px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>LKDE admin</h1>
+  <span class="spacer"></span>
+  <a href="/" target="_blank">View site</a>
+  <button id="add" class="primary">+ Add release / merch</button>
+  <form method="post" action="/admin/logout"><button>Log out</button></form>
+</header>
+
+<form id="editor" hidden autocomplete="off">
+  <h2 id="editor-title" style="margin-top:0">Add a release</h2>
+  <div class="errors" id="errors"></div>
+
+  <label>List on the home page</label>
+  <div class="inline">
+    <label><input type="radio" name="section" value="label" checked> LABEL</label>
+    <label><input type="radio" name="section" value="distro"> DISTRO</label>
+    <label><input type="radio" name="section" value="merch"> MERCH</label>
+  </div>
+
+  <fieldset id="quick">
+    <legend>Quick fill <span class="hint">(fills in the texts below; you can still change them)</span></legend>
+    <div class="grid2">
+      <div><label>Catalog number <small>e.g. LKDE8</small></label><input type="text" id="q-cat"></div>
+      <div><label>Artist</label><input type="text" id="q-artist"></div>
+      <div><label>Title</label><input type="text" id="q-title"></div>
+      <div><label>Format <small>e.g. Vinyl 12" Lathe, CS, CD, Poster</small></label><input type="text" id="q-format"></div>
+    </div>
+  </fieldset>
+
+  <div id="key-row">
+    <label>Page address <small>letzterkussdesengels.site/pages/<b id="key-preview">…</b>.html, can't be changed later</small></label>
+    <input type="text" name="key" pattern="[a-z0-9][a-z0-9-]*" placeholder="lkde8">
+  </div>
+  <label>Home page line</label><input type="text" name="list_text" required>
+  <label>Page heading</label><input type="text" name="title" required>
+  <label>Name in order emails <small>(email subject and payment line)</small></label><input type="text" name="name" required>
+
+  <label>Price on the page</label>
+  <div class="inline">
+    <label><input type="radio" name="pricing" value="fixed" checked> Fixed price</label>
+    <label><input type="radio" name="pricing" value="min7"> 18€ minimum <small>(7" lathe)</small></label>
+    <label><input type="radio" name="pricing" value="min10"> 22€ minimum <small>(10" lathe)</small></label>
+    <label><input type="radio" name="pricing" value="min12"> 25€ minimum <small>(12" lathe)</small></label>
+    <label><input type="radio" name="pricing" value="other"> Other text</label>
+    <label><input type="radio" name="pricing" value="none"> No price shown</label>
+  </div>
+  <div class="grid2">
+    <div id="price-row">
+      <label>Price (€)</label><input type="number" name="price" min="0" step="0.01">
+    </div>
+    <div id="price-label-row" hidden>
+      <label>Text in the heading <small>e.g. PWYC: shown as [PWYC + Shipping]</small></label><input type="text" name="price_label">
+    </div>
+  </div>
+  <p class="hint" id="price-preview"></p>
+  <div class="grid2">
+    <div>
+      <label>Shipping type</label>
+      <div class="inline">
+        <label><input type="radio" name="type" value="tape" checked> tape (2 kg)</label>
+        <label><input type="radio" name="type" value="vinyl"> vinyl (5 kg)</label>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="inline" style="margin-top:12px"><label><input type="checkbox" name="has_sizes"> Provide sizing options <small>(for clothing)</small></label></div>
+  <div id="size-row" hidden>
+    <span class="hint">Sizes on the page (the buyer picks one):</span>
+    <div class="inline" id="size-boxes"></div>
+  </div>
+
+  <label>Released by</label><input type="text" name="released_by" placeholder="Letzter Kuss des Engels">
+
+  <label>Cover image</label>
+  <input type="file" id="cover-file" accept="image/*">
+  <input type="hidden" name="image">
+  <img id="cover-preview" hidden alt="">
+  <div class="hint" id="cover-status"></div>
+
+  <label>Info link over the cover <small>optional, e.g. Discogs</small></label><input type="url" name="link_url" placeholder="https://www.discogs.com/…">
+  <label>"Digitals here" link <small>optional, e.g. Bandcamp</small></label><input type="url" name="digitals_url" placeholder="https://….bandcamp.com/album/…">
+  <label>Player embed code <small>optional: paste the embed code from Bandcamp, SoundCloud or YouTube</small></label>
+  <textarea name="embed_html" placeholder='<iframe src="https://bandcamp.com/EmbeddedPlayer/…"></iframe>'></textarea>
+
+  <label>Status</label>
+  <select name="status">
+    <option value="available">Available (order form shown)</option>
+    <option value="sold_out">Sold out</option>
+    <option value="hidden">Hidden (not on the site)</option>
+  </select>
+
+  <p class="hint" id="overlay-note" hidden>This page has a special picture over the cover from the old site; it is kept.</p>
+
+  <div class="inline" style="margin-top:16px">
+    <button type="submit" class="primary" id="save">Save</button>
+    <button type="button" id="cancel">Cancel</button>
+  </div>
+</form>
+
+<main id="lists"></main>
+
+<div id="confirm-delete" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="box">
+    <h3 id="confirm-title">Are you sure?</h3>
+    <p id="confirm-text"></p>
+    <p class="hint">Its page and its line on the home page will be removed. This can't be undone.</p>
+    <p class="hint" id="confirm-orders"></p>
+    <div class="buttons">
+      <button type="button" id="confirm-no">Cancel</button>
+      <button type="button" id="confirm-yes" class="danger">Yes, delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SECTIONS = { label: "LABEL", distro: "DISTRO", merch: "MERCH" };
+const SIZES = ["XS", "S", "L", "XL"]; // keep in step with SIZES in src/pages.js
+for (const size of SIZES) {
+  document.getElementById("size-boxes").append(Object.assign(document.createElement("label"), {
+    innerHTML: `<input type="checkbox" name="sizes" value="${size}"> ${size}`,
+  }));
+}
+const STATUS = { available: "available", sold_out: "sold out", hidden: "hidden" };
+const $ = (s) => document.querySelector(s);
+const form = $("#editor");
+let releases = [];
+let editing = null; // key of the release being edited, or null when adding
+
+function toast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg; document.body.append(t);
+  setTimeout(() => t.remove(), 2500);
+}
+
+async function api(path, options = {}) {
+  const res = await fetch("/admin/api" + path, {
+    ...options,
+    headers: { "X-LKDE-Admin": "1", ...(options.body && !(options.body instanceof Blob) ? { "Content-Type": "application/json" } : {}), ...(options.headers || {}) },
+  });
+  if (res.status === 401) { location.reload(); throw new Error("logged out"); }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw Object.assign(new Error((body.errors || [body.error]).join("\n")), { errors: body.errors || [body.error || "error " + res.status] });
+  return body;
+}
+
+async function load() {
+  releases = await api("/releases");
+  render();
+}
+
+function el(tag, props = {}, ...children) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...children.filter((c) => c != null));
+  return e;
+}
+
+function render() {
+  const main = $("#lists");
+  main.replaceChildren();
+  for (const [section, heading] of Object.entries(SECTIONS)) {
+    main.append(el("h2", { textContent: heading }));
+    const items = releases.filter((r) => r.section === section);
+    if (!items.length) main.append(el("p", { className: "hint", textContent: "Nothing here yet." }));
+    items.forEach((r, i) => {
+      const status = el("select", { title: "Status" });
+      for (const [v, t] of Object.entries(STATUS)) status.append(el("option", { value: v, textContent: t, selected: r.status === v }));
+      status.onchange = async () => {
+        status.disabled = true;
+        try { await api("/releases/" + r.key, { method: "PUT", body: JSON.stringify({ ...toPayload(r), status: status.value }) }); toast("Saved: " + STATUS[status.value]); await load(); }
+        catch (e) { alert(e.message); status.value = r.status; status.disabled = false; }
+      };
+      const up = el("button", { textContent: "↑", title: "Move up", disabled: i === 0, onclick: () => move(r.key, "up") });
+      const down = el("button", { textContent: "↓", title: "Move down", disabled: i === items.length - 1, onclick: () => move(r.key, "down") });
+      const edit = el("button", { textContent: "Edit", onclick: () => openEditor(r) });
+      const view = el("a", { href: "/pages/" + r.slug + ".html", target: "_blank", textContent: "View" });
+      const del = el("button", { textContent: "Delete", className: "danger", onclick: () => removeRelease(r) });
+      const thumb = r.image ? el("img", { src: r.image, alt: "", loading: "lazy" }) : el("div", { className: "noimg" });
+      main.append(el("div", { className: "row" + (r.status === "hidden" ? " hidden" : "") },
+        thumb,
+        el("div", { className: "text" },
+          el("div", { textContent: r.list_text }),
+          el("div", { className: "meta" },
+            el("span", { className: r.status === "sold_out" ? "sold" : "", textContent: STATUS[r.status] }),
+            " · " + priceText(r) + " · " + r.type + (r.sizes ? " · sizes " + r.sizes.replace(/,/g, " ") : ""))),
+        el("div", { className: "actions" }, status, edit, up, down, view, del)));
+    });
+  }
+}
+
+// Delete asks first in a pop-up: click Delete, then "Yes, delete".
+function askDelete(r) {
+  return new Promise(async (resolve) => {
+    const box = $("#confirm-delete");
+    $("#confirm-text").textContent = "Delete \"" + r.list_text + "\"?";
+    $("#confirm-orders").textContent = "";
+    box.hidden = false;
+    $("#confirm-no").focus();
+    const done = (answer) => { box.hidden = true; document.removeEventListener("keydown", onKey); resolve(answer); };
+    const onKey = (e) => { if (e.key === "Escape") done(false); };
+    document.addEventListener("keydown", onKey);
+    $("#confirm-no").onclick = () => done(false);
+    $("#confirm-yes").onclick = () => done(true);
+    box.onclick = (e) => { if (e.target === box) done(false); };
+    try {
+      const { orders } = await api("/releases/" + r.key + "/orders");
+      if (orders) $("#confirm-orders").textContent = "It has " + orders + " order(s); those stay saved in the database.";
+    } catch {}
+  });
+}
+
+async function removeRelease(r) {
+  if (!(await askDelete(r))) return;
+  try { await api("/releases/" + r.key, { method: "DELETE" }); toast("Deleted"); await load(); }
+  catch (e) { alert(e.message); }
+}
+
+async function move(key, direction) {
+  try { await api("/releases/" + key + "/move", { method: "POST", body: JSON.stringify({ direction }) }); await load(); }
+  catch (e) { alert(e.message); }
+}
+
+// Turn a release from the list into what the save API expects.
+function toPayload(r) {
+  return {
+    key: r.key, name: r.name, price: r.price, type: r.type, section: r.section, list_text: r.list_text, title: r.title,
+    price_label: r.price_label || "", pricing: pricingOf(r), released_by: r.released_by || "", image: r.image || "",
+    link_url: r.link_url || "", digitals_url: r.digitals_url || "", embed_html: r.embed_html || "", status: r.status,
+    has_sizes: !!r.sizes, sizes: r.sizes ? r.sizes.split(",") : [],
+  };
+}
+
+const field = (name) => form.elements[name];
+
+function setRadio(name, value) { for (const r of form.querySelectorAll(`input[name="${name}"]`)) r.checked = r.value === value; }
+function getRadio(name) { return (form.querySelector(`input[name="${name}"]:checked`) || {}).value; }
+
+function openEditor(r) {
+  editing = r ? r.key : null;
+  form.reset();
+  $("#errors").replaceChildren();
+  $("#editor-title").textContent = r ? "Edit: " + r.list_text : "Add a release or merch";
+  $("#quick").hidden = !!r;
+  $("#key-row").hidden = !!r;
+  $("#overlay-note").hidden = !(r && r.has_overlay);
+  $("#cover-status").textContent = "";
+  for (const id of ["q-cat", "q-artist", "q-title", "q-format"]) $("#" + id).value = "";
+  touched.clear();
+  if (r) {
+    const p = toPayload(r);
+    for (const k of ["key", "list_text", "title", "name", "price", "price_label", "released_by", "image", "link_url", "digitals_url", "embed_html", "status"]) {
+      if (field(k)) field(k).value = p[k] ?? "";
+    }
+    setRadio("pricing", p.pricing);
+    if (p.pricing in LATHE_MINIMUMS) field("price_label").value = "";
+    field("has_sizes").checked = p.has_sizes;
+    for (const box of form.querySelectorAll('input[name="sizes"]')) box.checked = p.sizes.includes(box.value);
+    setRadio("section", r.section);
+    setRadio("type", r.type);
+  } else {
+    setRadio("section", "label");
+    setRadio("type", "tape");
+    setRadio("pricing", "fixed");
+    field("released_by").value = "Letzter Kuss des Engels";
+    field("status").value = "available";
+  }
+  showCover(field("image").value);
+  updateKeyPreview();
+  updateSizeRow();
+  updatePricing();
+  form.hidden = false;
+  form.scrollIntoView({ behavior: "smooth" });
+}
+
+function showCover(url) {
+  const img = $("#cover-preview");
+  img.hidden = !url;
+  if (url) img.src = url;
+}
+
+// Quick fill: keep the generated texts in step until you edit them yourself.
+const touched = new Set();
+for (const name of ["key", "list_text", "title", "name"]) field(name).addEventListener("input", () => touched.add(name));
+function quickFill() {
+  const cat = $("#q-cat").value.trim(), artist = $("#q-artist").value.trim(), title = $("#q-title").value.trim(), format = $("#q-format").value.trim();
+  const parts = [artist, title, format].filter(Boolean).join(" - ");
+  const line = (cat ? cat + ": " : "") + parts;
+  const set = (name, v) => { if (!touched.has(name)) field(name).value = v; };
+  set("list_text", line);
+  set("title", line);
+  set("name", [artist, title, cat ? "(" + cat + ")" : "", format].filter(Boolean).join(" - "));
+  set("key", (cat || [artist, title].join(" ")).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40));
+  updateKeyPreview();
+}
+for (const id of ["q-cat", "q-artist", "q-title", "q-format"]) $("#" + id).addEventListener("input", quickFill);
+function updateKeyPreview() { $("#key-preview").textContent = field("key").value || "…"; }
+field("key").addEventListener("input", updateKeyPreview);
+form.querySelectorAll('input[name="section"]').forEach((r) => r.addEventListener("change", () => {
+  if (!editing && getRadio("section") !== "label" && field("released_by").value === "Letzter Kuss des Engels") field("released_by").value = "";
+}));
+
+// Cover image: shrink in the browser (max 1600 px, JPEG) before uploading.
+$("#cover-file").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const status = $("#cover-status");
+  status.textContent = "Uploading…";
+  $("#save").disabled = true;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.86));
+    const { url } = await api("/image", { method: "POST", body: blob, headers: { "Content-Type": "image/jpeg" } });
+    field("image").value = url;
+    showCover(url);
+    status.textContent = "Uploaded (" + Math.round(blob.size / 1024) + " KB)";
+  } catch (err) {
+    status.textContent = "Upload failed: " + err.message;
+  } finally {
+    $("#save").disabled = false;
+  }
+});
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const data = {
+    key: field("key").value.trim(), section: getRadio("section"), type: getRadio("type"),
+    list_text: field("list_text").value, title: field("title").value, name: field("name").value,
+    price: field("price").value, price_label: field("price_label").value, pricing: getRadio("pricing"),
+    released_by: field("released_by").value, image: field("image").value, link_url: field("link_url").value,
+    digitals_url: field("digitals_url").value, embed_html: field("embed_html").value, status: field("status").value,
+    has_sizes: field("has_sizes").checked,
+    sizes: [...form.querySelectorAll('input[name="sizes"]:checked')].map((b) => b.value),
+  };
+  $("#save").disabled = true;
+  try {
+    const { key } = editing
+      ? await api("/releases/" + editing, { method: "PUT", body: JSON.stringify(data) })
+      : await api("/releases", { method: "POST", body: JSON.stringify(data) });
+    form.hidden = true;
+    toast(editing ? "Saved" : "Added: /pages/" + key + ".html");
+    await load();
+  } catch (err) {
+    $("#errors").replaceChildren(...(err.errors || [err.message]).map((m) => el("div", { textContent: m })));
+    $("#errors").scrollIntoView({ behavior: "smooth" });
+  } finally {
+    $("#save").disabled = false;
+  }
+});
+
+const LATHE_MINIMUMS = { min7: 18, min10: 22, min12: 25 }; // keep in step with src/pages.js
+function pricingOf(r) {
+  if (r.price_label == null) return "fixed";
+  for (const [k, p] of Object.entries(LATHE_MINIMUMS)) if (r.price_label === p + "€ minimum") return k;
+  return r.price_label === "" ? "none" : "other";
+}
+function priceText(r) {
+  const p = pricingOf(r);
+  return p === "fixed" ? r.price + "€" : p === "none" ? "no price shown" : r.price_label;
+}
+function updatePricing() {
+  const p = getRadio("pricing");
+  $("#price-row").hidden = p !== "fixed";
+  $("#price-label-row").hidden = p !== "other";
+  const price = field("price").value || "…", label = field("price_label").value || "…";
+  $("#price-preview").textContent = "Page heading shows: " + ({
+    fixed: "[" + price + "€ + Shipping]",
+    min7: "[18€ minimum + Shipping]", min10: "[22€ minimum + Shipping]", min12: "[25€ minimum + Shipping]",
+    other: "[" + label + " + Shipping]", none: "no price",
+  })[p];
+}
+// Lathe sizes ship as: 7" tape (small parcel), 10" and 12" vinyl. Picking a lathe price sets it (still changeable).
+const LATHE_SHIPPING = { min7: "tape", min10: "vinyl", min12: "vinyl" };
+form.querySelectorAll('input[name="pricing"]').forEach((r) => r.addEventListener("change", () => {
+  if (r.checked && LATHE_SHIPPING[r.value]) setRadio("type", LATHE_SHIPPING[r.value]);
+  updatePricing();
+}));
+field("price").addEventListener("input", updatePricing);
+field("price_label").addEventListener("input", updatePricing);
+
+function updateSizeRow() { $("#size-row").hidden = !field("has_sizes").checked; }
+field("has_sizes").addEventListener("change", updateSizeRow);
+
+$("#add").onclick = () => openEditor(null);
+$("#cancel").onclick = () => { form.hidden = true; };
+load().catch((e) => { $("#lists").textContent = "Could not load releases: " + e.message; });
+</script>
+</body>
+</html>

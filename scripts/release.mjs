@@ -45,7 +45,7 @@ switch (cmd) {
     sql(`UPDATE releases SET price_eur = ${num(rest[1], "price")} WHERE key = ${q(rest[0])}`);
     break;
   case "orders":
-    sql(`SELECT order_number, release_key, first_name, last_name, email, country, mailing_address,
+    sql(`SELECT order_number, release_key, size, first_name, last_name, email, country, mailing_address,
                 total_eur, mailing_list, email_sent, created_at FROM orders
          ${rest[0] ? `WHERE release_key = ${q(rest[0])}` : ""} ORDER BY id DESC LIMIT 100`);
     break;
