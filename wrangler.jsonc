@@ -26,7 +26,7 @@
   // Secrets (set with: npx wrangler secret put <NAME>; for local dev put them in .dev.vars):
   //   RESEND_API_KEY  Resend API key
   //   OWNER_EMAIL     gets a BCC of every order email and is the reply-to address
-  //   COPY_EMAILS     more BCC addresses, comma-separated
+  //   COPY_EMAILS     optional: more BCC addresses, comma-separated (currently not set)
   //   PAYPAL_EMAIL    shown to buyers in the payment instructions
   "observability": { "enabled": true }
 }

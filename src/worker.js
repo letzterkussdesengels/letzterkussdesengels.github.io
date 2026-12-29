@@ -2,15 +2,11 @@
 // Static pages are served from the repo root; this Worker only handles /api/*.
 
 import { checkAddress, formatAddress } from "../js/address.js";
+import { shippingPrice } from "../js/shipping.js";
 
 // Releases (name, price, shipping type) live in the D1 "releases" table: see scripts/release.mjs.
 // Prices are read from there, never from the page, so a buyer cannot change them.
 
-const EU = ["be","bg","cz","dk","ee","ie","el","es","fr","hr","it","is","cy","lv","li","lt","lu","hu","mt","nl","no","at","pl","pt","ro","ru","si","sk","ch","fi","se","uk","ca","mx","tr"];
-const SHIPPING = {
-  tape:  { ...Object.fromEntries(EU.map((c) => [c, 15])), de: 7, us: 15 },
-  vinyl: { ...Object.fromEntries(EU.map((c) => [c, 18])), de: 10, us: 18 },
-};
 
 const json = (status, body) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -64,7 +60,7 @@ async function handleOrder(request, env) {
     "SELECT name, price_eur AS price, shipping_type AS type FROM releases WHERE key = ?"
   ).bind(key).first();
   if (!item) return json(422, "unknown release");
-  const shipping = SHIPPING[item.type][country];
+  const shipping = shippingPrice(item.type, country); // DHL price + 1€ packaging, rounded up
   if (shipping === undefined) return json(422, "unsupported country");
 
   // 422 = something to fix in the form: the page shows these messages to the buyer.

@@ -45,14 +45,54 @@
   }
 
   const value = (id) => (document.getElementById(id)?.value || "").trim();
+  let releases = {};
+
+  // Fill the country list with every country DHL ships to (js/shipping.js), and show the
+  // shipping cost for the chosen country under the list.
+  const countrySelect = document.getElementById("country");
+  const shippingRules = import("/js/shipping.js");
+  let shippingNote = null;
+  if (form && countrySelect) {
+    shippingNote = document.createElement("p");
+    shippingNote.id = "shippingNote";
+    countrySelect.after(shippingNote);
+    shippingRules.then(({ COUNTRIES }) => {
+      const names = new Intl.DisplayNames(["en"], { type: "region" });
+      const name = (code) => { try { return names.of(code.toUpperCase()); } catch { return code.toUpperCase(); } };
+      const chosen = countrySelect.value;
+      countrySelect.innerHTML =
+        '<option value=""> -- Select One </option>' +
+        COUNTRIES.map((c) => [c, name(c)])
+          .sort((a, b) => a[1].localeCompare(b[1], "en"))
+          .map(([c, n]) => `<option value="${c}">${n}</option>`)
+          .join("");
+      countrySelect.value = chosen;
+    });
+  }
+  const selectedKey = () =>
+    variants.length ? (variants.find((v) => v.checked) || variants[0]).dataset.release : form?.dataset.release;
+  function updateShippingNote() {
+    if (!shippingNote) return;
+    const release = releases[selectedKey()];
+    if (!countrySelect.value || !release) return (shippingNote.textContent = "");
+    shippingRules.then(({ shippingPrice }) => {
+      const shipping = shippingPrice(release.type, countrySelect.value);
+      shippingNote.textContent =
+        shipping === undefined ? "" : `Shipping with DHL (tracked): ${shipping}€ · Total: ${release.price + shipping}€`;
+    });
+  }
+  countrySelect?.addEventListener("change", updateShippingNote);
+  variants.forEach((v) => v.addEventListener("change", updateShippingNote));
 
   fetch("/api/releases")
     .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
     .then((data) => {
+      releases = data;
       document.querySelectorAll("[data-price]").forEach((el) => {
         const r = data[el.dataset.price];
         if (r) el.textContent = `${r.price}€`;
       });
+      updateShippingNote();
     })
     .catch((err) => console.error("could not load releases", err)); // page keeps its fallback text
 
