@@ -41,6 +41,22 @@
       }
   }
 
+  /* Desktop: full-screen fixed background layer, whole logo visible (Option B) */
+  @media screen and (min-width: 601px) {
+      .background-container {
+          position: fixed;
+          height: 100%;
+      }
+
+      .background {
+          width: 100vw;
+          height: 100vh;
+          background-size: contain;
+          background-position: center;
+          background-repeat: no-repeat;
+      }
+  }
+
 
 .grid {
   background-repeat: no-repeat;
