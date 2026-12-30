@@ -6,13 +6,6 @@
 
  }
 
- .banner {
- background-color:black;
-  color:whitesmoke;
-  overflow: hidden;
-  text-align: center;
-  position: relative;
- }
 mark.highlight {
   background-color: rgba(255, 255, 0, 0.7);;
   color: black;
@@ -38,11 +31,15 @@ mark.highlight {
   color:whitesmoke;
   overflow: hidden;
   position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
+  margin: 0;
   display: grid;
   font-size: 20px;
   /* font-style:italic; */
   font-family:'Times New Roman', Times, serif;
+  text-align: left;
  }
 .banner p {
   background-color:black;
@@ -277,6 +274,30 @@ p.returnMarker {
   margin-bottom: 0;
   text-align: center !important;
 }
+
+/* Submit button: same primary-button styling on desktop and mobile */
+#submit {
+  display: block;
+  width: 100% !important;
+  height: 56px;
+  margin: 24px 0 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff !important;
+  background-color: #111 !important;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+#submit:active {
+  background-color: #3a3a3a !important;
+}
+#submit:disabled {
+  opacity: 0.55;
+}
 .digitals,
 .digitals:visited {
   text-decoration: none;
@@ -302,30 +323,8 @@ p.returnMarker {
     width: 100%;
     max-width: 640px;
     margin: 0 auto;
-    padding: 0 16px 28px;
+    padding: 24px 16px 28px;
     box-sizing: border-box;
-  }
-
-  /* Banner: original styling kept (black full-width strip, whitesmoke 50px ticker, centred).
-     Only its positioning changed: it sits in the flow at the top of the single column
-     instead of an absolutely positioned grid row. */
-  .banner {
-    grid-area: banner;
-    padding: 0px;
-    background-color: black;
-    color: whitesmoke;
-    overflow: hidden;
-    position: relative;
-    width: auto;
-    margin: 0 -16px;
-    font-size: 50px;
-  }
-  .banner p {
-    background-color: black;
-    font-size: 50px;
-    width: 100%;
-    color: whitesmoke;
-    overflow: hidden;
   }
 
 
@@ -499,29 +498,6 @@ p.returnMarker {
     cursor: pointer;
   }
 
-  /* Submit: full-width primary button */
-  #submit {
-    display: block;
-    width: 100% !important;
-    height: 56px;
-    margin: 24px 0 0;
-    padding: 0;
-    font-family: inherit;
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    color: #fff !important;
-    background-color: #111 !important;
-    border: 0;
-    border-radius: 10px;
-    cursor: pointer;
-  }
-  #submit:active {
-    background-color: #3a3a3a !important;
-  }
-  #submit:disabled {
-    opacity: 0.55;
-  }
 
   /* Payment note */
   .rightcolumn p.payInstructions {
