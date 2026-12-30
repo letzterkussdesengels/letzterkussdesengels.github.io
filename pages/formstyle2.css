@@ -320,6 +320,13 @@ p.returnMarker {
     text-align: left;
     overflow-wrap: anywhere;
   }
+  /* Title: one line per part; the " - " separators are hidden on mobile */
+  .header p .titlePart {
+    display: block;
+  }
+  .header p .titleSep {
+    display: none;
+  }
   .header p.releasedBy {
     font-size: 16px !important;
     font-weight: 400;
@@ -366,18 +373,25 @@ p.returnMarker {
   }
   .leftcolumn_overlay a {
     display: block;
+    /* full screen width, edge to edge (100vw), even inside the padded grid column */
+    width: 100vw;
+    max-width: 100vw;
+    margin-left: calc(50% - 50vw);
     text-decoration: none;
   }
   .leftcolumn_overlay p {
-    display: inline-block;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
     margin: 0;
-    padding: 8px 10px;
+    padding: 13px 16px;
     color: #111 !important;
     background-color: #fff !important;
     border: 1px solid #b5b5b5;
+    border-radius: 12px;
     font-size: 0 !important;
     line-height: 1.35;
-    text-align: left;
+    text-align: center;
     white-space: nowrap;
   }
   .leftcolumn_overlay p::after {
@@ -434,6 +448,7 @@ p.returnMarker {
     color: #000;
     background-color: #fff;
     border: 1.5px solid #8c8c8c;
+    border-radius: 10px;
   }
   #formElem textarea {
     min-height: 48px;
@@ -480,6 +495,22 @@ p.returnMarker {
     cursor: pointer;
   }
 
+
+  /* Submit button (mobile): full screen width edge to edge, inverted colours */
+  #submit {
+    display: block;
+    box-sizing: border-box;
+    width: 100vw;
+    max-width: 100vw;
+    height: 80px;
+    margin: 0 0 0 calc(50% - 50vw);
+    padding: 0;
+    font-size: 50px;
+    color: #fff;
+    background-color: #000;
+    border: 0;
+    cursor: pointer;
+  }
 
   /* Payment note */
   .rightcolumn p.payInstructions {
@@ -544,6 +575,6 @@ p.returnMarker {
     display: inline-block;
     margin: 10px 0 0;
     padding: 0;
-    font-size: 22px;
+    font-size: 44px;
   }
 }
