@@ -267,6 +267,27 @@ p.returnMarker {
 
 }
 
+/* Generated release pages: "sold out" with the "digitals here" link right under it, centered */
+.soldOutBlock {
+  align-self: center;
+  text-align: center;
+}
+.soldOutBlock .soldOut {
+  padding: 0;
+  margin-bottom: 0;
+  text-align: center !important;
+}
+.digitals,
+.digitals:visited {
+  text-decoration: none;
+}
+.rightcolumn .digitals p {
+  text-align: center;
+  font-size: 30px;
+  color: #ff0000;
+  text-decoration: none;
+  margin-top: 10px;
+}
 
 @media screen and (max-width: 1000px) {
 
@@ -569,25 +590,4 @@ p.returnMarker {
     padding: 0;
     font-size: 22px;
   }
-}
-/* Generated release pages: "sold out" with the "digitals here" link right under it, centered */
-.soldOutBlock {
-  align-self: center;
-  text-align: center;
-}
-.soldOutBlock .soldOut {
-  padding: 0;
-  margin-bottom: 0;
-  text-align: center !important;
-}
-.digitals,
-.digitals:visited {
-  text-decoration: none;
-}
-.rightcolumn .digitals p {
-  text-align: center;
-  font-size: 30px;
-  color: #ff0000;
-  text-decoration: none;
-  margin-top: 10px;
 }
