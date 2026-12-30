@@ -18,17 +18,6 @@ const COLUMNS = `key, slug, section, list_text, title, price_eur AS price, price
 export const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-// Release titles are written in parts separated by " - " (e.g. "LKDE5: Midnight Climax - Soul
-// Crusher - Vinyl 7\" Lathe"). Each part gets its own <span class="titlePart">, and the separators
-// are kept verbatim inside hidden-on-mobile <span class="titleSep"> spans, so desktop still shows
-// the title on one line while the mobile stylesheet breaks it into one line per part.
-const TITLE_SEP = /(\s+[-\u2013\u2014]\s+)/;
-export const titleHtml = (title) =>
-  String(title ?? "")
-    .split(TITLE_SEP)
-    .map((part, i) => (i % 2 ? `<span class="titleSep">${esc(part)}</span>` : `<span class="titlePart">${esc(part)}</span>`))
-    .join("");
-
 const html = (body, status = 200) =>
   new Response(body, {
     status,
@@ -104,14 +93,14 @@ ${sizeChoice(r)}      <label for="country">Country:</label><br>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="/favicon.ico?v=2" sizes="32x32"><link rel="icon" href="/favicon-192.png?v=2" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <title>${esc(r.title)}</title>
-  <link rel="stylesheet" href="/pages/formstyle2.css?v=20261230f">
+  <link rel="stylesheet" href="/pages/formstyle2.css?v=20261230g">
 </head>
 <body>
  <div class="grid">
   <p class="banner">${BANNER}</p>
 
   <div class="header">
-    <p> ${titleHtml(r.title)}${price}</p>
+    <p> ${esc(r.title)}${price}</p>
     ${r.released_by ? `<p class="releasedBy"> released by ${esc(r.released_by)}</p>` : ""}
   </div>
 

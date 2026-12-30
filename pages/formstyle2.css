@@ -320,13 +320,6 @@ p.returnMarker {
     text-align: left;
     overflow-wrap: anywhere;
   }
-  /* Title: one line per part; the " - " separators are hidden on mobile */
-  .header p .titlePart {
-    display: block;
-  }
-  .header p .titleSep {
-    display: none;
-  }
   .header p.releasedBy {
     font-size: 16px !important;
     font-weight: 400;
@@ -355,50 +348,9 @@ p.returnMarker {
     box-sizing: border-box;
   }
 
-  /* The overlay link (e.g. Discogs) is unreachable by hover on a phone:
-     show it as a normal, tappable button under the cover instead of hiding it.
-     The full URL is unreadable on a phone, so only the label "DISCOGS LINK"
-     is shown (the URL text is hidden by font-size: 0 and the label is drawn
-     with ::after; the desktop hover keeps showing the URL as before). */
+  /* The overlay link (e.g. Discogs) relies on hover and is hidden on mobile */
   .leftcolumn_overlay {
-    position: static;
-    display: block;
-    width: auto;
-    height: auto;
-    opacity: 1;
-    background: transparent;
-    margin-top: 8px;
-    text-align: left;
-    overflow: visible;
-  }
-  .leftcolumn_overlay a {
-    display: block;
-    /* full screen width, edge to edge (100vw), even inside the padded grid column */
-    width: 100vw;
-    max-width: 100vw;
-    margin-left: calc(50% - 50vw);
-    text-decoration: none;
-  }
-  .leftcolumn_overlay p {
-    display: block;
-    box-sizing: border-box;
-    width: 100%;
-    margin: 0;
-    padding: 13px 16px;
-    color: #111 !important;
-    background-color: #fff !important;
-    border: 1px solid #b5b5b5;
-    border-radius: 12px;
-    font-size: 0 !important;
-    line-height: 1.35;
-    text-align: center;
-    white-space: nowrap;
-  }
-  .leftcolumn_overlay p::after {
-    content: "DISCOGS LINK";
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
+    display: none;
   }
 
   /* Form column */
@@ -496,14 +448,15 @@ p.returnMarker {
   }
 
 
-  /* Submit button (mobile): full screen width edge to edge, inverted colours */
+  /* Submit button (mobile): same width as the release image (full column width),
+     inverted colours, with the same 16px gap above it as between the other form fields */
   #submit {
     display: block;
     box-sizing: border-box;
-    width: 100vw;
-    max-width: 100vw;
+    width: 100%;
+    max-width: 100%;
     height: 80px;
-    margin: 0 0 0 calc(50% - 50vw);
+    margin: 16px 0 0;
     padding: 0;
     font-size: 50px;
     color: #fff;
@@ -575,6 +528,7 @@ p.returnMarker {
     display: inline-block;
     margin: 10px 0 0;
     padding: 0;
-    font-size: 44px;
+    /* doubled size (44px) reduced by 20% */
+    font-size: 35.2px;
   }
 }
