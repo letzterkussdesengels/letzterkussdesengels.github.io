@@ -268,180 +268,308 @@ p.returnMarker {
 }
 
 
-      @media only screen and (max-width: 1000px) {
+@media screen and (max-width: 1000px) {
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* Single flowing column instead of the fixed 60/1000/180/1100/400px grid rows */
+  .grid {
+    display: block;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0 16px 28px;
+    box-sizing: border-box;
+  }
+
+  /* Banner: original styling kept (black full-width strip, whitesmoke 50px ticker, centred).
+     Only its positioning changed: it sits in the flow at the top of the single column
+     instead of an absolutely positioned grid row. */
+  .banner {
+    grid-area: banner;
+    padding: 0px;
+    background-color: black;
+    color: whitesmoke;
+    overflow: hidden;
+    position: relative;
+    width: auto;
+    margin: 0 -16px;
+    font-size: 50px;
+  }
+  .banner p {
+    background-color: black;
+    font-size: 50px;
+    width: 100%;
+    color: whitesmoke;
+    overflow: hidden;
+  }
 
 
-              .grid { 
 
-                display: grid;
-                grid-template-columns: .5fr .5fr;
-                grid-template-rows: 60px 1000px 180px 1100px 400px;
-                grid-template-areas: 
-                  "banner banner"
-                  "leftcolumn leftcolumn" 
-                  "header header"
-                  "rightcolumn rightcolumn"
-                  "footer footer";
-                }
+  /* Title first, readable, wrapping normally */
+  .header {
+    padding: 18px 0 14px;
+  }
+  .header p {
+    display: block;
+    padding: 0;
+    margin: 0;
+    font-size: 23px;
+    line-height: 1.28;
+    font-weight: 700;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .header p.releasedBy {
+    font-size: 16px !important;
+    font-weight: 400;
+    color: #333;
+    margin-top: 6px;
+    text-align: left;
+  }
 
-              .banner { 
-                grid-area: banner;
-                padding: 0px;
-                background-color:black;
-                color:whitesmoke;
-                overflow: hidden;
-                position: absolute;
-                width: 100%;
-                font-size: 100%;
-               margin-right: auto;
-             
-              }
-              .banner p {
-                background-color:black;
-                font-size: 50px;
-                width: 100%;
-                color:whitesmoke;
-                overflow: hidden;
+  /* Cover image: natural proportions, rounded, full column width */
+  .leftcolumn {
+    display: block;
+    width: 100%;
+    height: auto;
+    padding: 0;
+    margin: 0 0 14px;
+    text-align: left;
+    overflow: visible;
+  }
+  .leftcolumn img {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none;
+    object-fit: contain;
+    border: 1px solid #bdbdbd;
+    border-radius: 10px;
+    box-sizing: border-box;
+  }
 
-              }
+  /* The overlay link (e.g. Discogs) is unreachable by hover on a phone:
+     show it as a normal, tappable link under the cover instead of hiding it. */
+  .leftcolumn_overlay {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    opacity: 1;
+    background: transparent;
+    margin-top: 8px;
+    text-align: left;
+    overflow: visible;
+  }
+  .leftcolumn_overlay a {
+    display: block;
+    text-decoration: none;
+  }
+  .leftcolumn_overlay p {
+    display: inline-block;
+    margin: 0;
+    padding: 8px 10px;
+    color: #111 !important;
+    background-color: #fff !important;
+    border: 1px solid #b5b5b5;
+    border-radius: 8px;
+    font-size: 12.5px;
+    line-height: 1.35;
+    text-align: left;
+    word-break: break-all;
+    overflow-wrap: anywhere;
+  }
 
+  /* Form column */
+  .rightcolumn {
+    display: block;
+    padding: 0;
+    font-size: 16px;
+    text-align: left;
+    text-decoration: none !important;
+  }
+  .rightcolumn form {
+    display: block;
+    min-width: 0;
+    min-height: 0;
+  }
+  #formElem br {
+    display: none; /* labels/fields are stacked with margins instead */
+  }
 
-              .banner {
+  #formElem label {
+    display: inline-block;
+    margin: 16px 0 6px;
+    font-size: 16px;
+    line-height: 1.35;
+    font-weight: 600;
+    color: #111;
+  }
+  #formElem small {
+    margin-left: 4px;
+    font-size: 13px;
+    font-weight: 400;
+    color: #555;
+  }
 
-                font-size: 50px;
-              }
+  /* Text boxes: full width, 16px text (no iOS zoom-on-focus), comfortable height */
+  #formElem textarea,
+  #formElem select {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 11px 12px;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.4;
+    color: #000;
+    background-color: #fff;
+    border: 1.5px solid #8c8c8c;
+    border-radius: 8px;
+  }
+  #formElem textarea {
+    min-height: 48px;
+    resize: none;
+  }
+  #formElem select {
+    height: 50px;
+    padding: 0 12px;
+  }
+  #formElem textarea:focus,
+  #formElem select:focus {
+    outline: 2px solid #111;
+    outline-offset: 1px;
+    border-color: #111;
+  }
+  #formElem textarea::placeholder {
+    color: #767676;
+  }
 
-              .header { 
-                padding: 10px;
-                grid-area: header;
+  /* Shipping cost / total line added by order.js */
+  #shippingNote {
+    margin: 8px 0 0;
+    font-size: 15px !important;
+    line-height: 1.4;
+    font-weight: 600;
+    text-align: left !important;
+  }
 
-              }
+  /* Checkboxes: bigger targets, label on the same line */
+  #formElem input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    margin: 16px 8px 0 0;
+    vertical-align: middle;
+    accent-color: #111;
+  }
+  #formElem label.mailingCheckboxText {
+    display: inline-block;
+    margin: 14px 0 0;
+    vertical-align: middle;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.4;
+    cursor: pointer;
+  }
 
-              .header p {
-                font-size: 40px;
-                text-align: justify;
-                text-justify:initial;
-                padding: 10px;
-                display: grid;
-                text-align: center;
+  /* Submit: full-width primary button */
+  #submit {
+    display: block;
+    width: 100% !important;
+    height: 56px;
+    margin: 24px 0 0;
+    padding: 0;
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #fff !important;
+    background-color: #111 !important;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  #submit:active {
+    background-color: #3a3a3a !important;
+  }
+  #submit:disabled {
+    opacity: 0.55;
+  }
 
-              }
+  /* Payment note */
+  .rightcolumn p.payInstructions {
+    display: block;
+    margin: 16px 0 0;
+    padding: 12px 14px;
+    font-size: 15px;
+    line-height: 1.45;
+    text-align: left;
+    background-color: #fff8cc;
+    border: 1px solid #e4d46a;
+    border-radius: 8px;
+  }
+  .payInstructions mark.highlight {
+    background-color: transparent;
+    color: #000;
+  }
 
-              .leftcolumn {
-                display: grid;
-                width: 100%;
-                height: 100%;
-              }
+  /* Sold-out pages */
+  .rightcolumn p.soldOut,
+  .soldOutBlock .soldOut {
+    font-size: 30px !important;
+    line-height: 1.2;
+    padding: 14px 0 !important;
+    text-align: center !important;
+  }
+  .rightcolumn .digitals p {
+    font-size: 20px;
+  }
 
-              .releasedBy { 
-
-                font-size: 35px !important;
-                text-align: center;
-                align-items: center;
-              }
-
-              .rightcolumn  { 
-                font-size: 30px;
-                text-align: center;
-                text-decoration: underline dotted red !important;
-              }
-
-              .rightcolumn  #vinylSelector { 
-                font-size: 40px;
-                text-align: center;
-              }
-
-
-              .rightcolumn  #tapeSelector { 
-                font-size: 40px;
-                text-align: center;
-              }
-
-              .rightcolumn input {
-
-                  width: 350px;  
-                  height: 90px;
-                  font-size: 70px;
-                
-
-              }
-
-              .footer p {
-                font-size: 100px;
-                text-align: center;
-                padding: 100px;
-              }
-
-              .footer iframe {
-                max-width: 100%;
-
-                }
-
-              .payInstructions {
-                font-size: 100px;
-                text-align: center;
-                display: flex;
-                justify-content: center;
-              }
-              #formElem label {
-
-                font-size: 35px;
-                
-            
-            }
-
-            input.mailingCheckbox {
-
-              width: 35px;
-              height: 35px;
-            
-            }
-
-            label.mailingCheckboxText {
-
-              font-size: 40px;
-            
-            }
-
-            p.returnMarker {
-
-              font-size: 80px;
-            
-            }
-
-            input.vinylBox {
-
-              width: 35px!important;
-              height: 35px!important; 
-            
-            }
-
-            input.tapeBox {
-
-              width: 35px!important;
-              height: 35px!important;
-            
-            }
-
-            /* shipping cost and total shown under the country list (added by js/order.js) */
-            #shippingNote {
-
-              text-align: center;
-
-            }
-
-            .soldOut{
-
-              font-size: 80px !important;
-              text-align: center !important;
-              text-decoration: underline;
-              
-            
-            
-            }
-
-
-                }
+  /* Footer player and return link */
+  .footer {
+    display: block;
+    padding: 22px 0 8px;
+    margin-top: 28px;
+    border-top: 1px solid #c9c9c9;
+    text-align: center;
+  }
+  .footer > br {
+    display: none;
+  }
+  .footer iframe {
+    display: block;
+    width: 100% !important;
+    max-width: 100%;
+    height: 120px !important;
+    border: 0;
+    border-radius: 8px;
+    margin: 0 0 6px;
+  }
+  .footer > div {
+    max-width: 100%;
+    margin-bottom: 8px;
+    white-space: normal !important;
+    overflow: visible !important;
+    font-size: 12px !important;
+    line-height: 1.5;
+  }
+  .footer p {
+    font-size: 15px;
+    padding: 0;
+  }
+  .footer p.returnMarker {
+    display: inline-block;
+    margin: 10px 0 0;
+    padding: 0;
+    font-size: 22px;
+  }
+}
 /* Generated release pages: "sold out" with the "digitals here" link right under it, centered */
 .soldOutBlock {
   align-self: center;
