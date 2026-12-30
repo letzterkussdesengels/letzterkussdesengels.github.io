@@ -275,13 +275,14 @@ p.returnMarker {
   text-align: center !important;
 }
 
-/* "sold out" on the release pages: red text (like the digitals link), no yellow highlight */
+/* "sold out" on the release pages: dark red text, several shades darker than the
+   bright red of the "(digitals here)" link (#ff0000), no yellow highlight */
 .soldOut {
-  color: #ff0000;
+  color: #8b0000;
 }
 .soldOut mark.highlight {
   background-color: transparent;
-  color: #ff0000;
+  color: #8b0000;
 }
 
 .digitals,
