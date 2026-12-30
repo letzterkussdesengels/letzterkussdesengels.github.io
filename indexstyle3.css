@@ -26,10 +26,18 @@
 
    /* Media query for mobile devices */
   @media screen and (max-width: 600px) {
+      /* Fill the whole phone screen with the background and keep it fixed behind the content */
+      .background-container {
+          position: fixed;
+          height: 100%;
+      }
+
       .background {
-          /* Change height for mobile screens */
-          height: 50vh; /* 50% of the viewport height */
+          height: 100vh;
+          height: 100dvh;
           width: 100vw;
+          background-size: cover;
+          background-position: center;
       }
   }
 
