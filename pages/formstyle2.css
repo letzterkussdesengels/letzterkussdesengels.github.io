@@ -105,6 +105,15 @@ mark.highlight {
 
 }
 
+/* Desktop: the Submit button is the same width as the form's text fields
+   above it, so they line up. On mobile the rules further down make the
+   fields and Submit full width instead. */
+#formElem textarea,
+#submit {
+    box-sizing: border-box;
+    width: 340px;
+}
+
 .soldOut{
 
   font-size: 80px !important;
