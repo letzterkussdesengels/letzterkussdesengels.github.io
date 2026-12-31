@@ -528,10 +528,12 @@ p.returnMarker {
     color: #000;
   }
 
-  /* Sold-out pages: 80px-high rectangular frame, as wide as the release image
-     above it (full column width), black text, no underline. All caps, and the
-     text scales with the viewport so SOLD OUT fills the frame; capped so it
-     still fits inside the 80px-high frame on wider mobile/tablet screens. */
+  /* Sold-out pages: 60px-high rectangular frame (75% of the previous 80px, so
+     the height is reduced by 25% while the width stays as wide as the release
+     image above it), black text, no underline. All caps, and the text scales
+     with the viewport (75% of its previous size) so SOLD OUT keeps filling
+     the frame; capped so it still fits inside the 60px-high frame on wider
+     mobile/tablet screens. */
   .rightcolumn p.soldOut,
   .soldOutBlock .soldOut {
     display: flex;
@@ -541,9 +543,9 @@ p.returnMarker {
     width: 100%;
     margin-left: auto;
     margin-right: auto;
-    height: 80px;
+    height: 60px;
     padding: 0 !important;
-    font-size: clamp(42px, calc(20.5vw - 11px), 100px) !important;
+    font-size: clamp(31.5px, calc(15.375vw - 8.25px), 75px) !important;
     line-height: 1;
     white-space: nowrap;
     text-transform: uppercase;
