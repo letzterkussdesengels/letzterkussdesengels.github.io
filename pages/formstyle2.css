@@ -310,6 +310,16 @@ p.returnMarker {
   text-decoration: none;
 }
 
+/* On desktop .rightcolumn is a grid, and grid items stretch to fill it by default.
+   Sold-out pages without a "digitals here" link (the DISTRO list ones) render the
+   "sold out" paragraph directly inside .rightcolumn instead of inside .soldOutBlock;
+   centering it there stops it stretching and keeps the same compact, content-sized
+   frame as the sold-out items in the LABEL list. */
+.rightcolumn > p.soldOut {
+  align-self: center;
+  justify-self: center;
+}
+
 .digitals,
 .digitals:visited {
   text-decoration: none;
@@ -484,16 +494,18 @@ p.returnMarker {
 
 
   /* Submit button (mobile): same width as the release image (full column width),
-     inverted colours, with the same 16px gap above it as between the other form fields */
+     inverted colours, with the same 16px gap above it as between the other form fields.
+     Height is 48px (60% of the original 80px); the text is scaled to 30px (60% of 50px),
+     so "Submit" keeps filling the button without being clipped by the shorter box. */
   #submit {
     display: block;
     box-sizing: border-box;
     width: 100%;
     max-width: 100%;
-    height: 80px;
+    height: 48px;
     margin: 16px 0 0;
     padding: 0;
-    font-size: 50px;
+    font-size: 30px;
     color: #fff;
     background-color: #000;
     border: 0;
@@ -516,11 +528,10 @@ p.returnMarker {
     color: #000;
   }
 
-  /* Sold-out pages: rectangular frame the same height as the mobile Submit
-     button and as wide as the release image above it (full column width),
-     black text, no underline. All caps, and the text scales with the viewport
-     so SOLD OUT fills the frame; capped so it still fits inside the 80px-high
-     frame on wider mobile/tablet screens. */
+  /* Sold-out pages: 80px-high rectangular frame, as wide as the release image
+     above it (full column width), black text, no underline. All caps, and the
+     text scales with the viewport so SOLD OUT fills the frame; capped so it
+     still fits inside the 80px-high frame on wider mobile/tablet screens. */
   .rightcolumn p.soldOut,
   .soldOutBlock .soldOut {
     display: flex;
