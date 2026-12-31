@@ -29,5 +29,25 @@ assert.equal(PAYPAL_LINK, "https://www.paypal.com/paypalme/xvrperrone");
 assert.ok(html.includes("L&amp;wig") && !html.includes("L&wig<"), "release name is HTML-escaped");
 assert.ok(text.includes("L&wig") && text.includes("Musterstra\u00dfe"), "plain-text part keeps the original characters");
 
+
+// line order: the lathe note and the PayPal payment line come after the address section,
+// i.e. after the "If anything in this address is wrong" line and before "Thanks!"
+const idx = (s, sub) => { const i = s.indexOf(sub); assert.ok(i >= 0, `missing: ${sub}`); return i; };
+for (const [label, part] of [["plain text", text], ["HTML", html]]) {
+  const shipping = idx(part, "Shipping to:");
+  const wrong = idx(part, "If anything in this address is wrong, just reply to this email.");
+  const lathe = idx(part, "These lathe cuts are made at cost");
+  const pay = idx(part, "Send the total amount over Paypal (friends and family)");
+  const thanks = idx(part, "Thanks!");
+  assert.ok(shipping < wrong && wrong < lathe && lathe < pay && pay < thanks,
+    `${label}: expected order Shipping to -> If anything... -> lathe note -> PayPal line -> Thanks, got ${[shipping, wrong, lathe, pay, thanks]}`);
+}
+// without a lathe note the payment line still sits right after the address section
+const noLathe = orderEmail({ firstName: "Test", itemName: "LKDE5: X", price: 12, shippingText: "Shipping within Germany(w/Hermes):6EUR", total: 18, mailingAddress: "A\nB" });
+assert.ok(!/lathe cuts/.test(noLathe.text) && !/lathe cuts/.test(noLathe.html), "no lathe note for normal releases");
+for (const part of [noLathe.text, noLathe.html]) {
+  assert.ok(part.indexOf("If anything in this address is wrong") < part.indexOf("Send the total amount over Paypal"), "payment line after the address section without a lathe note");
+}
+
 console.log("TEXT PART:\n" + text + "\n\nHTML PART:\n" + html);
 console.log("\nOK: order email wording and link verified");
