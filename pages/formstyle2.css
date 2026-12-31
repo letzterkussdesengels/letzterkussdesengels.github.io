@@ -507,20 +507,23 @@ p.returnMarker {
     color: #000;
   }
 
-  /* Sold-out pages: full-width rectangular frame the same height and width as
-     the mobile Submit button, black text, no underline. All caps, and the text
-     scales with the viewport so SOLD OUT nearly fills the frame; capped so it
-     still fits inside the 80px-high frame on wider mobile/tablet screens. */
+  /* Sold-out pages: rectangular frame the same height as the mobile Submit
+     button but only 80% as wide as the release image, centred, black text,
+     no underline. All caps, and the text scales with the viewport so SOLD OUT
+     nearly fills the frame; capped so it still fits inside the 80px-high
+     frame on wider mobile/tablet screens. */
   .rightcolumn p.soldOut,
   .soldOutBlock .soldOut {
     display: flex;
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    width: 100%;
+    width: 80%;
+    margin-left: auto;
+    margin-right: auto;
     height: 80px;
     padding: 0 !important;
-    font-size: clamp(42px, calc(20.5vw - 11px), 100px) !important;
+    font-size: clamp(36px, calc(15.5vw - 5px), 80px) !important;
     line-height: 1;
     white-space: nowrap;
     text-transform: uppercase;
