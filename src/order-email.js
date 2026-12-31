@@ -24,7 +24,7 @@ export function orderEmail({ firstName, itemName, price, minimum = "", shippingT
     `\n Hi ${firstName}, thanks for your order. \n\n` +
     ` ${itemName}: ${price}EUR${minimum}\n` +
     ` ${shippingText} \n\n` +
-    ` Total Amount: ${total}EUR${minimum}\n` +
+    ` Total Amount: ${total}EUR${minimum}\n\n` +
     ` Shipping to:\n${mailingAddress.replace(/^/gm, "   ")}\n\n` +
     ` If anything in this address is wrong, just reply to this email.\n\n` +
     (latheNote ? ` ${latheNote}\n\n` : "") +

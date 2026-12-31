@@ -45,6 +45,15 @@ for (const [label, part] of [["plain text", text], ["HTML", html]]) {
 // without a lathe note the payment line still sits right after the address section
 const noLathe = orderEmail({ firstName: "Test", itemName: "LKDE5: X", price: 12, shippingText: "Shipping within Germany(w/Hermes):6EUR", total: 18, mailingAddress: "A\nB" });
 assert.ok(!/lathe cuts/.test(noLathe.text) && !/lathe cuts/.test(noLathe.html), "no lathe note for normal releases");
+for (const [label, part] of [["plain text", text], ["plain text (no lathe note)", noLathe.text]]) {
+  assert.ok(/Total Amount: [^\n]*\n\n Shipping to:\n/.test(part),
+    `${label}: expected a blank line between the Total Amount line and the Shipping to line`);
+}
+for (const [label, part] of [["HTML", html], ["HTML (no lathe note)", noLathe.html]]) {
+  assert.ok(/<p>Total Amount: [^<]*<\/p>\n<p>Shipping to:/.test(part),
+    `${label}: expected Total Amount and Shipping to in separate paragraphs`);
+}
+
 for (const part of [noLathe.text, noLathe.html]) {
   assert.ok(part.indexOf("If anything in this address is wrong") < part.indexOf("Send the total amount over Paypal"), "payment line after the address section without a lathe note");
 }
