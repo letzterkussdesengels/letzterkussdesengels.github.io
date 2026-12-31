@@ -30,7 +30,7 @@
   //   RESEND_API_KEY  Resend API key
   //   OWNER_EMAIL     gets a BCC of every order email and is the reply-to address
   //   COPY_EMAILS     optional: more BCC addresses, comma-separated (currently not set)
-  //   PAYPAL_EMAIL    shown to buyers in the payment instructions
+  //   PAYPAL_EMAIL    no longer used by the order email: buyers get the PayPal.Me link in src/worker.js
   //   ADMIN_PASSWORD  password for the admin page at /admin
   "observability": { "enabled": true }
 }

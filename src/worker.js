@@ -6,6 +6,7 @@ import { checkAddress, formatAddress } from "../js/address.js";
 import { shippingPrice, carrier } from "../js/shipping.js";
 import { serveHome, servePage, sizeList, isMinimumLabel, PWYC_AT_COST } from "./pages.js";
 import { handleAdmin, serveImage } from "./admin.js";
+import { orderEmail } from "./order-email.js";
 
 // Releases (name, price, shipping type, page content) live in the D1 "releases" table, edited on /admin.
 // Prices are read from there, never from the page, so a buyer cannot change them.
@@ -122,18 +123,20 @@ async function handleOrder(request, env) {
   const latheNote = item.price_label
     ? ` These lathe cuts are made at cost (${minimum ? item.price : PWYC_AT_COST}€) - anything you are able to pay beyond that is appreciated and will go towards supporting the label and future releases\n\n`
     : "";
-  const text =
-    `\n Hi ${order.firstName}, thanks for your order. \n\n` +
-    ` Please send the following total over Paypal(friends and family plz) and include your name or order number in the message.\n\n` +
-    ` ${itemName}: ${item.price}EUR${minimum}\n` +
-    (country === "de"
-      ? ` Shipping within Germany(w/${carrier(country)}):${shipping}EUR \n\n`
-      : ` Shipping from Germany(w/DHL + tracking):${shipping}EUR \n\n`) +
-    ` Total Amount: ${total}EUR${minimum}\n` +
-    latheNote +
-    ` Paypal email: ${env.PAYPAL_EMAIL}\n\n` +
-    ` Shipping to:\n${order.mailingAddress.replace(/^/gm, "   ")}\n\n` +
-    ` If anything in this address is wrong, just reply to this email.\n\n Thanks!`;
+  const shippingText =
+    country === "de"
+      ? `Shipping within Germany(w/${carrier(country)}):${shipping}EUR`
+      : `Shipping from Germany(w/DHL + tracking):${shipping}EUR`;
+  const { text, html } = orderEmail({
+    firstName: order.firstName,
+    itemName,
+    price: item.price,
+    minimum,
+    shippingText,
+    total,
+    latheNote: latheNote.trim(),
+    mailingAddress: order.mailingAddress,
+  });
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -147,6 +150,7 @@ async function handleOrder(request, env) {
         reply_to: env.OWNER_EMAIL || undefined,
         subject: `${itemName} - Order # ${orderNumber}`,
         text,
+        html,
       }),
     });
     if (res.ok) {
