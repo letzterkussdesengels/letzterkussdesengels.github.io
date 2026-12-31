@@ -508,7 +508,9 @@ p.returnMarker {
   }
 
   /* Sold-out pages: full-width rectangular frame the same height and width as
-     the mobile Submit button, black text, no underline */
+     the mobile Submit button, black text, no underline. All caps, and the text
+     scales with the viewport so SOLD OUT nearly fills the frame; capped so it
+     still fits inside the 80px-high frame on wider mobile/tablet screens. */
   .rightcolumn p.soldOut,
   .soldOutBlock .soldOut {
     display: flex;
@@ -517,9 +519,11 @@ p.returnMarker {
     box-sizing: border-box;
     width: 100%;
     height: 80px;
-    padding: 0 16px !important;
-    font-size: 30px !important;
-    line-height: 1.2;
+    padding: 0 !important;
+    font-size: clamp(42px, calc(20.5vw - 11px), 100px) !important;
+    line-height: 1;
+    white-space: nowrap;
+    text-transform: uppercase;
     text-align: center !important;
     background-color: whitesmoke;
     border: 2px solid #000;
