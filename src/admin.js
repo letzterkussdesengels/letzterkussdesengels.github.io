@@ -118,7 +118,7 @@ form{display:grid;gap:12px;width:min(320px,90vw);text-align:center}
 .logo{width:min(400px,85vw);height:auto;justify-self:center}
 input,button{font-size:18px;padding:10px;border-radius:6px;border:1px solid #888}
 button{background:#111;color:#fff;cursor:pointer}.msg{color:#c00}</style></head><body>
-<form method="post" action="/admin/login"><img class="logo" src="/admin-logo.png" alt="Letzter Kuss des Engels"><h1 style="margin:0;font-size:22px;text-align:center">LKDE ADMIN</h1>
+<form method="post" action="/admin/login"><img class="logo" src="/admin-logo.png?v=2" alt="Letzter Kuss des Engels"><h1 style="margin:0;font-size:22px;text-align:center">LKDE ADMIN</h1>
 ${message ? `<p class="msg">${esc(message)}</p>` : ""}
 <input type="password" name="password" placeholder="Password" autocomplete="current-password" autofocus required>
 <button>Log in</button></form></body></html>`;
