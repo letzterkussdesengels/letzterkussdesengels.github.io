@@ -91,7 +91,7 @@ ${sizeChoice(r)}      <label for="country">Country:</label><br>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" href="/favicon.ico?v=2" sizes="32x32"><link rel="icon" href="/favicon-192.png?v=2" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="icon" href="/favicon.ico?v=3" sizes="32x32"><link rel="icon" href="/favicon-192.png?v=3" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
   <title>${esc(r.title)}</title>
   <link rel="stylesheet" href="/pages/formstyle2.css?v=20261230p">
 </head>

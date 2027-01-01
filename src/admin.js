@@ -112,7 +112,7 @@ async function login(request, env) {
 function loginPage(message = "") {
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LKDE admin</title>
-<link rel="icon" href="/favicon.ico?v=2" sizes="32x32"><link rel="icon" href="/favicon-192.png?v=2" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico?v=3" sizes="32x32"><link rel="icon" href="/favicon-192.png?v=3" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <style>body{font-family:system-ui,sans-serif;background:#fff;color:#111;display:grid;place-items:center;min-height:95vh;margin:0}
 form{display:grid;gap:12px;width:min(320px,90vw);text-align:center}
 .logo{width:min(400px,85vw);height:auto;justify-self:center}
