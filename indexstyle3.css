@@ -42,7 +42,7 @@
       .background {
           height: 100vh;
           height: 100dvh;
-          width: 100vw;
+          width: 90vw;
           background-size: contain;
           background-repeat: no-repeat;
           background-position: center 33.333%;
